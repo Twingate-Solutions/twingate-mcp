@@ -1,0 +1,115 @@
+# twingate-mcp
+
+A **read-only** [MCP](https://modelcontextprotocol.io) server for the Twingate Admin API. It lets Claude (Claude Code, Claude Desktop) and other MCP clients answer questions about a Twingate tenant. For example:
+
+- "Which Connectors are down, and which Remote Networks have no live Connector?"
+- "Who can access `db.prod.internal`, and through which Groups?"
+- "What can alice@example.com reach?"
+- "Which Service Account keys expire in the next 30 days?"
+- "Show me the untrusted macOS devices."
+
+> **Unsupported.** This is a Twingate Labs tool, not a supported Twingate product. Use it at your own risk.
+
+It is built on [tgcli](https://github.com/Twingate-Labs/Twingate-CLI) and reuses its API client (rate-limit retry, pagination past the API's 50-item pages) and its GraphQL queries.
+
+## Read-only, three ways
+
+1. The server only contains queries. No tool can create, change or delete anything.
+2. The client refuses to send any GraphQL `mutation`, even if a query string were changed.
+3. **Use an API key with Read-only permission** (Admin Console → Settings → API → Generate Token → *Read*). Then the tenant itself enforces it.
+
+Key secrets and Connector tokens are never returned.
+
+## Install
+
+Requires Python 3.10+.
+
+```bash
+python3 -m venv ~/.twingate-mcp
+~/.twingate-mcp/bin/pip install "git+https://github.com/Twingate-Labs/twingate-mcp.git"
+```
+
+The server binary is then `~/.twingate-mcp/bin/twingate-mcp`.
+
+## Configure
+
+Point the server at a tenant with environment variables:
+
+| Variable | Meaning |
+|---|---|
+| `TWINGATE_NETWORK` | Tenant name: `acme`, `acme.twingate.com` and `https://acme.twingate.com` all work |
+| `TWINGATE_API_KEY` | A read-only API key for that tenant |
+| `TWINGATE_STAGING` | `true` for a staging tenant (optional) |
+| `TGCLI_SESSION` | Use instead of the two above: the name of a session saved by `tgcli auth login` (read from the OS keychain) |
+
+### Claude Code
+
+```bash
+claude mcp add twingate --env TWINGATE_NETWORK=acme --env TWINGATE_API_KEY=<read-only key> -- ~/.twingate-mcp/bin/twingate-mcp
+```
+
+Or reuse a tgcli session, so the key stays in the keychain:
+
+```bash
+claude mcp add twingate --env TGCLI_SESSION=BlueDog -- ~/.twingate-mcp/bin/twingate-mcp
+```
+
+To work with several tenants, add one server per tenant (`twingate-acme`, `twingate-globex`, ...).
+
+### Claude Desktop
+
+Add this to `claude_desktop_config.json` (Settings → Developer → Edit Config), then restart Claude Desktop:
+
+```json
+{
+  "mcpServers": {
+    "twingate": {
+      "command": "/Users/<you>/.twingate-mcp/bin/twingate-mcp",
+      "env": {
+        "TWINGATE_NETWORK": "acme",
+        "TWINGATE_API_KEY": "<read-only key>"
+      }
+    }
+  }
+}
+```
+
+## Tools
+
+| Tool | What it returns |
+|---|---|
+| `list_remote_networks`, `get_remote_network` | Remote Networks; one with all its Connectors and Resources |
+| `list_connectors` | Connectors, filtered by network, state or name |
+| `connector_health_summary` | Counts by state, Connectors that are not alive, networks with no live Connector, single-Connector networks, versions |
+| `list_resources`, `get_resource` | Resources with address, ports, policy and access count; one in full with every grant |
+| `list_groups`, `get_group` | Groups with counts; one with all members and Resources |
+| `list_users`, `get_user` | Users by email/name/role/state; one with their Groups |
+| `who_can_access` | Every grant on a Resource and the de-duplicated Users behind it |
+| `user_access` | Every Resource a User reaches, and through which Groups |
+| `list_devices`, `get_device` | Devices by user, trust, state, OS, serial number; one with posture checks |
+| `list_security_policies`, `get_security_policy` | Security Policies; one with its Groups |
+| `list_service_accounts`, `list_expiring_keys` | Service Accounts and key metadata; keys expiring soon |
+| `list_dns_filtering_profiles`, `get_dns_filtering_profile` | DNS filtering profiles; one with domains and Groups |
+| `list_gateways` | Gateways with their Remote Network and CAs |
+
+Tools that take an object accept its ID or exact name (Users: ID or email). List tools return `{total, returned, truncated, items}`. The default limit is 100 and the maximum is 1000.
+
+## Limitations
+
+- Every list reads the whole collection from the API, so on large tenants (thousands of users or devices) some calls take a while. Rate limiting is retried automatically.
+- `user_access` reports access through Group membership. It does not show per-grant Security Policies; use `get_resource` for those.
+- No Network Events or audit data: the Admin API does not expose them.
+
+## Development
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -e ../Twingate-CLI -e ".[dev]"
+.venv/bin/python -m pytest
+```
+
+Try the tools by hand with the MCP Inspector:
+
+```bash
+npx @modelcontextprotocol/inspector .venv/bin/twingate-mcp
+```

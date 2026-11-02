@@ -1,0 +1,31 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "twingate-mcp"
+version = "0.1.0"
+description = "Read-only MCP server for the Twingate Admin API (unsupported)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "mcp>=2.0,<3",
+    "tgcli @ git+https://github.com/Twingate-Labs/Twingate-CLI.git",
+]
+
+[project.scripts]
+twingate-mcp = "twingate_mcp.server:main"
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0.0"]
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/twingate_mcp"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
