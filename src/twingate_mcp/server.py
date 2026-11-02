@@ -213,8 +213,8 @@ def list_connectors(
     name_contains: str | None = None,
     limit: int = DEFAULT_LIMIT,
 ) -> dict[str, Any]:
-    """List Connectors. Filter by Remote Network name (substring), state (e.g. ALIVE, DEAD_NO_HEARTBEAT,
-    DEAD_NO_RELAYS) or Connector name."""
+    """List Connectors. Filter by Remote Network name (substring), state (ALIVE, DEAD_NO_HEARTBEAT,
+    DEAD_HEARTBEAT_TOO_OLD, DEAD_NO_RELAYS) or Connector name."""
     items = [
         _connector(c)
         for c in _all_nodes(connector_q.LIST_CONNECTORS, "connectors")
@@ -290,6 +290,12 @@ def _resource_summary(r: dict) -> dict[str, Any]:
     }
 
 
+# tgcli's `resource show` leaves out the Resource's own Security Policy, alias and tags; the tools need them.
+SHOW_RESOURCE = resource_q.SHOW_RESOURCE.replace(
+    "    isActive\n", "    isActive\n    alias\n    securityPolicy { id name }\n    tags { key value }\n", 1
+)
+
+
 def _resource_id(resource: str) -> str:
     if looks_like_id(resource):
         return resource
@@ -346,7 +352,7 @@ def list_resources(
 def get_resource(resource: str) -> dict[str, Any]:
     """One Resource (ID or exact name) in full: address, ports, Security Policy, access mode and approvals, Gateway
     (for SSH/web/Kubernetes Resources), and every Group and Service Account granted access."""
-    node = _one(resource_q.SHOW_RESOURCE, "resource", _resource_id(resource))
+    node = _one(SHOW_RESOURCE, "resource", _resource_id(resource))
     problems = _complete([node], "resource", resource_q.RESOURCE_SHOW_CONTINUATIONS)
     detail = _resource_summary(node)
     detail.pop("access_count")
@@ -477,7 +483,7 @@ def get_user(user: str) -> dict[str, Any]:
 def who_can_access(resource: str) -> dict[str, Any]:
     """Everyone who can reach a Resource (ID or exact name): each grant (Group or Service Account, with its Security
     Policy and expiry) and the de-duplicated Users who get access through those Groups."""
-    node = _one(resource_q.SHOW_RESOURCE, "resource", _resource_id(resource))
+    node = _one(SHOW_RESOURCE, "resource", _resource_id(resource))
     problems = _complete([node], "resource", resource_q.RESOURCE_SHOW_CONTINUATIONS)
     grants = _access(node)
     users: dict[str, dict[str, Any]] = {}

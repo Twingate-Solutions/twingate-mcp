@@ -217,3 +217,7 @@ def test_api_errors_reach_the_model_with_their_message(use):
         server_users = {"users(": {"users": page([])}}
         use(server_users)
         asyncio.run(server.mcp.call_tool("get_user", {"user": "nobody@x.com"}))
+
+
+def test_show_resource_query_selects_the_resource_policy():
+    assert "securityPolicy { id name }" in server.SHOW_RESOURCE and "alias" in server.SHOW_RESOURCE
