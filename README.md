@@ -8,7 +8,7 @@ A **read-only** [MCP](https://modelcontextprotocol.io) server for the Twingate A
 - "Which Service Account keys expire in the next 30 days?"
 - "Show me the untrusted macOS devices."
 
-> **Unsupported.** This is a Twingate Labs tool, not a supported Twingate product. Use it at your own risk.
+> **Internal and unsupported.** This is a Twingate Solutions tool for SEs, not a supported Twingate product.
 
 It is built on [tgcli](https://github.com/Twingate-Labs/Twingate-CLI) and reuses its API client (rate-limit retry, pagination past the API's 50-item pages) and its GraphQL queries.
 
@@ -22,11 +22,11 @@ Key secrets and Connector tokens are never returned.
 
 ## Install
 
-Requires Python 3.10+.
+Requires Python 3.10+. The repo is internal, so git must be able to authenticate to GitHub as you. If `gh auth status` shows you logged in, run `gh auth setup-git` once.
 
 ```bash
 python3 -m venv ~/.twingate-mcp
-~/.twingate-mcp/bin/pip install "git+https://github.com/Twingate-Labs/twingate-mcp.git"
+~/.twingate-mcp/bin/pip install "git+https://github.com/Twingate-Solutions/twingate-mcp.git"
 ```
 
 The server binary is then `~/.twingate-mcp/bin/twingate-mcp`.
@@ -54,7 +54,9 @@ Or reuse a tgcli session, so the key stays in the keychain:
 claude mcp add twingate --env TGCLI_SESSION=BlueDog -- ~/.twingate-mcp/bin/twingate-mcp
 ```
 
-To work with several tenants, add one server per tenant (`twingate-acme`, `twingate-globex`, ...).
+To work with several tenants, add one server per tenant (`twingate-acme`, `twingate-globex`, ...), and name the tenant in your question so Claude picks the right one.
+
+Pass the session with the `--env` flag and put the server's command after `--`. Without them, Claude Code saves `TGCLI_SESSION=...` as the program to run and fails with `Executable not found in $PATH`.
 
 ### Claude Desktop
 
