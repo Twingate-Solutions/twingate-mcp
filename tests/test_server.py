@@ -221,3 +221,9 @@ def test_api_errors_reach_the_model_with_their_message(use):
 
 def test_show_resource_query_selects_the_resource_policy():
     assert "securityPolicy { id name }" in server.SHOW_RESOURCE and "alias" in server.SHOW_RESOURCE
+
+
+def test_server_reports_the_package_version():
+    from importlib.metadata import version
+
+    assert server.mcp.version == version("twingate-mcp") != ""

@@ -9,6 +9,7 @@ from __future__ import annotations
 import base64
 import binascii
 import functools
+from importlib.metadata import version
 from datetime import datetime, timedelta, timezone
 from typing import Any, Callable, Literal
 
@@ -50,7 +51,7 @@ Tips:
 - Large tenants take a while: every list reads the whole collection from the API.
 """
 
-mcp = MCPServer("twingate", instructions=INSTRUCTIONS)
+mcp = MCPServer("twingate", instructions=INSTRUCTIONS, version=version("twingate-mcp"))
 
 
 def tool() -> Callable[[Callable[..., Any]], Callable[..., Any]]:
