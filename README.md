@@ -133,3 +133,7 @@ The server reuses tgcli's client and queries, but every tool is written by hand:
    ```
 
 5. Commit, tag `vX.Y.Z` and create a GitHub release with `gh release create`.
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).

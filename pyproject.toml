@@ -8,7 +8,8 @@ version = "0.2.1"
 description = "Read-only MCP server for the Twingate Admin API (unsupported)"
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "MIT" }
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 dependencies = [
     "mcp>=2.0,<3",
     "tgcli @ git+https://github.com/Twingate-Labs/Twingate-CLI.git@v3.2.4",
