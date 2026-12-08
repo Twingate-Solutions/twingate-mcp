@@ -28,7 +28,7 @@ Requires Python 3.10+. The repo is internal, so git must be able to authenticate
 
 ```bash
 python3 -m venv ~/.twingate-mcp
-~/.twingate-mcp/bin/pip install "git+https://github.com/Twingate-Solutions/twingate-mcp.git@v0.2.1"
+~/.twingate-mcp/bin/pip install "git+https://github.com/Twingate-Solutions/twingate-mcp.git@v0.2.2"
 ```
 
 The server binary is then `~/.twingate-mcp/bin/twingate-mcp`.
