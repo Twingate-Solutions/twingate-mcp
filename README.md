@@ -26,7 +26,7 @@ Requires Python 3.10+. The repo is internal, so git must be able to authenticate
 
 ```bash
 python3 -m venv ~/.twingate-mcp
-~/.twingate-mcp/bin/pip install "git+https://github.com/Twingate-Solutions/twingate-mcp.git"
+~/.twingate-mcp/bin/pip install "git+https://github.com/Twingate-Solutions/twingate-mcp.git@v0.2.0"
 ```
 
 The server binary is then `~/.twingate-mcp/bin/twingate-mcp`.
@@ -83,7 +83,7 @@ Add this to `claude_desktop_config.json` (Settings → Developer → Edit Config
 | `list_remote_networks`, `get_remote_network` | Remote Networks; one with all its Connectors and Resources |
 | `list_connectors` | Connectors, filtered by network, state or name |
 | `connector_health_summary` | Counts by state, Connectors that are not alive, networks with no live Connector, single-Connector networks, versions |
-| `list_resources`, `get_resource` | Resources with address, ports, policy and access count; one in full with every grant |
+| `list_resources`, `get_resource` | Resources with address, ports, policy, routing mode (incl. bypassed), access/approval mode and access count; one in full with every grant |
 | `list_groups`, `get_group` | Groups with counts; one with all members and Resources |
 | `list_users`, `get_user` | Users by email/name/role/state; one with their Groups |
 | `who_can_access` | Every grant on a Resource and the de-duplicated Users behind it |
@@ -115,3 +115,19 @@ Try the tools by hand with the MCP Inspector:
 ```bash
 npx @modelcontextprotocol/inspector .venv/bin/twingate-mcp
 ```
+
+## Keeping up with tgcli
+
+The server reuses tgcli's client and queries, but every tool is written by hand: a new CLI command does not become a tool on its own. `pyproject.toml` pins tgcli to a release tag, so an install always gets the CLI version a release was tested with. When tgcli releases:
+
+1. Check which queries changed: `git diff <old tag> <new tag> -- src/tgcli/queries src/tgcli/client src/tgcli/pagination.py src/tgcli/resolve.py` in the CLI repo.
+2. Add tools for any new **read** commands. Write commands stay out.
+3. Bump the tgcli pin and this package's `version` in `pyproject.toml`.
+4. Run the tests and the live check against a test tenant. It prints counts and timings only, no tenant data:
+
+   ```bash
+   .venv/bin/python -m pytest
+   TGCLI_SESSION=<test tenant session> .venv/bin/python scripts/live_check.py
+   ```
+
+5. Commit, tag `vX.Y.Z` and create a GitHub release with `gh release create`.

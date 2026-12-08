@@ -285,6 +285,10 @@ def _resource_summary(r: dict) -> dict[str, Any]:
         "is_active": r.get("isActive"),
         "is_visible": r.get("isVisible"),
         "security_policy": (r.get("securityPolicy") or {}).get("name"),
+        "routing_mode": r.get("routingMode"),
+        "access_mode": (r.get("accessPolicy") or {}).get("mode"),
+        "approval_mode": r.get("approvalMode"),
+        "gateway": (r.get("gateway") or {}).get("address"),
         "ports": _protocols(r.get("protocols")),
         "access_count": _count(r.get("access")),
         "tags": {t["key"]: t["value"] for t in r.get("tags") or []},
@@ -334,10 +338,13 @@ def list_resources(
     address_contains: str | None = None,
     remote_network: str | None = None,
     resource_type: Literal["NetworkResource", "SSHResource", "WebAppResource", "KubernetesResource"] | None = None,
+    routing_mode: str | None = None,
     limit: int = DEFAULT_LIMIT,
 ) -> dict[str, Any]:
-    """List Resources with address, ports, Remote Network, Security Policy and how many Groups/Service Accounts can
-    access each. Filters are case-insensitive substrings. Use get_resource or who_can_access for the grants."""
+    """List Resources with address, ports, Remote Network, Security Policy, routing mode, access and approval mode,
+    Gateway, and how many Groups/Service Accounts can access each. Name, address and network filters are
+    case-insensitive substrings; routing_mode is exact (e.g. BYPASS_TWINGATE finds Resources whose traffic skips
+    Twingate). Use get_resource or who_can_access for the grants."""
     items = [
         _resource_summary(r)
         for r in _all_nodes(resource_q.LIST_RESOURCES, "resources")
@@ -345,6 +352,7 @@ def list_resources(
         and _matches((r.get("address") or {}).get("value"), address_contains)
         and _matches((r.get("remoteNetwork") or {}).get("name"), remote_network)
         and (not resource_type or r.get("__typename") == resource_type)
+        and (not routing_mode or r.get("routingMode") == routing_mode.upper())
     ]
     return _page(items, limit)
 
@@ -501,6 +509,8 @@ def who_can_access(resource: str) -> dict[str, Any]:
     notes = []
     if not node.get("isActive"):
         notes.append("This Resource is disabled, so nobody can currently reach it.")
+    if node.get("routingMode") == "BYPASS_TWINGATE":
+        notes.append("This Resource bypasses Twingate: its traffic goes straight to the internet, not through a Connector.")
     if any(g["kind"] == "group" and not g.get("group_is_active", True) for g in grants):
         notes.append("Some granting Groups are inactive; their members are listed but do not get access through them.")
     result = {

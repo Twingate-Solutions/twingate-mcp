@@ -227,3 +227,22 @@ def test_server_reports_the_package_version():
     from importlib.metadata import version
 
     assert server.mcp.version == version("twingate-mcp") != ""
+
+
+def test_list_resources_shows_and_filters_routing_mode(use):
+    def resource(name, routing, **extra):
+        return {
+            "__typename": "NetworkResource", "id": name, "name": name, "address": {"type": "DNS", "value": name},
+            "remoteNetwork": {"id": "n", "name": "N"}, "isActive": True, "isVisible": True, "alias": None,
+            "securityPolicy": None, "tags": [], "access": conn([]), "protocols": None,
+            "routingMode": routing, **extra,
+        }
+
+    use({"resources(": {"resources": page([
+        resource("saas", "BYPASS_TWINGATE"),
+        resource("db", "AUTO", accessPolicy={"mode": "AUTO_LOCK", "durationSeconds": 3600}, approvalMode="MANUAL"),
+    ])}})
+    items = server.list_resources(routing_mode="bypass_twingate")["items"]
+    assert [r["name"] for r in items] == ["saas"]
+    db = server.list_resources(name_contains="db")["items"][0]
+    assert (db["routing_mode"], db["access_mode"], db["approval_mode"]) == ("AUTO", "AUTO_LOCK", "MANUAL")
