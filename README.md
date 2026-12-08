@@ -20,6 +20,8 @@ It is built on [tgcli](https://github.com/Twingate-Labs/Twingate-CLI) and reuses
 
 Key secrets and Connector tokens are never returned.
 
+Every API request carries the User-Agent `TwingateMCP/<version> TwingatePythonCLI/<tgcli version>`, so MCP traffic can be told apart from the CLI's. The server sends nothing anywhere else: there is no telemetry.
+
 ## Install
 
 Requires Python 3.10+. The repo is internal, so git must be able to authenticate to GitHub as you. If `gh auth status` shows you logged in, run `gh auth setup-git` once.

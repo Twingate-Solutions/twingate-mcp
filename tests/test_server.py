@@ -246,3 +246,28 @@ def test_list_resources_shows_and_filters_routing_mode(use):
     assert [r["name"] for r in items] == ["saas"]
     db = server.list_resources(name_contains="db")["items"][0]
     assert (db["routing_mode"], db["access_mode"], db["approval_mode"]) == ("AUTO", "AUTO_LOCK", "MANUAL")
+
+
+def test_requests_identify_the_mcp_server(monkeypatch):
+    """The User-Agent names the MCP server first and keeps tgcli's token, so MCP traffic can be told apart."""
+    import requests
+    from importlib.metadata import version
+
+    sent = {}
+
+    class Response:
+        status_code = 200
+        text = '{"data": {}}'
+        headers = {}
+
+        def json(self):
+            return {"data": {}}
+
+    def post(url, json=None, headers=None, timeout=None):
+        sent.update(headers)
+        return Response()
+
+    monkeypatch.setattr(requests, "post", post)
+    ReadOnlyClient("t", url="https://acme.twingate.com/api/graphql/", token="k").execute("{ users { id } }")
+    assert sent["User-agent"].startswith(f"TwingateMCP/{version('twingate-mcp')} TwingatePythonCLI/")
+    assert sent["X-API-KEY"] == "k"

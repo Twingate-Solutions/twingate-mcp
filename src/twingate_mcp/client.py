@@ -9,10 +9,14 @@ from __future__ import annotations
 
 import os
 import re
+from importlib.metadata import version
 from typing import Any
 
-from tgcli.client.client import TwingateClient
+from tgcli.client.client import USER_AGENT as CLI_USER_AGENT, TwingateClient
 from tgcli.client.exceptions import TwingateError
+
+#: Sent on every API request so MCP traffic can be told apart from the CLI's in Twingate's request logs.
+USER_AGENT = f"TwingateMCP/{version('twingate-mcp')}"
 
 # A GraphQL document is a write when its first operation is a mutation (or a subscription, which we never need).
 _WRITE_OPERATION = re.compile(r"^\s*(?:#[^\n]*\n\s*)*(mutation|subscription)\b")
@@ -37,6 +41,10 @@ class ReadOnlyClient(TwingateClient):
         super().__init__(session)
         self._url = url
         self._token = token
+
+    def _headers(self) -> dict[str, str]:
+        # Keep tgcli's product token after ours, so anything matching the CLI's User-Agent still matches.
+        return {**super()._headers(), "User-agent": f"{USER_AGENT} {CLI_USER_AGENT}"}
 
     def execute(self, query: str, variables: dict[str, Any] | None = None) -> dict[str, Any]:
         if _WRITE_OPERATION.match(query):
