@@ -182,7 +182,7 @@ settled before the repository goes public. ✅ means already done.
 - [ ] Optional: add issue templates (bug report: client, OS, version, sanitized error output).
 - [x] ✅ Remove the internal tenant name from the `scripts/live_check.py` docstring; it now
   reads `<test tenant session>`.
-- [ ] Add `.DS_Store` to `.gitignore`.
+- [x] ✅ Add `.DS_Store` to `.gitignore`.
 
 **History and secrets**
 
