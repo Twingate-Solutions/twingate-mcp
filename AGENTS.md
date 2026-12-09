@@ -180,16 +180,16 @@ settled before the repository goes public. ✅ means already done.
 - [ ] Add `CONTRIBUTING.md`, or a short README section: read-only rule, tests required,
   fictional data only.
 - [ ] Optional: add issue templates (bug report: client, OS, version, sanitized error output).
-- [ ] Remove the internal tenant name from the `scripts/live_check.py` docstring
-  (`TGCLI_SESSION=test-tenant`), so it reads `<test tenant session>`.
+- [x] ✅ Remove the internal tenant name from the `scripts/live_check.py` docstring; it now
+  reads `<test tenant session>`.
 - [ ] Add `.DS_Store` to `.gitignore`.
 
 **History and secrets**
 
 - [ ] Scan the **whole git history** (`git log --all -p`) for keys, tenant names, emails and
-  internal URLs. As of 2026-12-08 the only finding is `test-tenant` in the `live_check.py`
-  docstring. Decide whether that is acceptable in history or needs a squash or rewrite before
-  publishing.
+  internal URLs. As of 2026-12-08 the only finding is an internal test-tenant name in
+  older versions of the `live_check.py` docstring (removed from the current file). Decide
+  whether that is acceptable in history or needs a squash or rewrite before publishing.
 - [ ] Run a secret scanner (for example `gitleaks detect`) over the full history.
 
 **Packaging and CI**

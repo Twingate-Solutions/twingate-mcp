@@ -1,6 +1,6 @@
 """Call every tool against a real tenant and print one line per call. Read-only, like the server.
 
-    TGCLI_SESSION=test-tenant .venv/bin/python scripts/live_check.py
+    TGCLI_SESSION=<test tenant session> .venv/bin/python scripts/live_check.py
 
 Run it before each release. Output shows counts and timings, not tenant data, so it is safe to paste into a PR.
 """
