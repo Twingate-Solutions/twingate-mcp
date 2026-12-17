@@ -31,7 +31,7 @@ Requires Python 3.10+ and git. Install a tagged release into its own virtual env
 
 ```bash
 python3 -m venv ~/.twingate-mcp
-~/.twingate-mcp/bin/pip install "git+https://github.com/Twingate-Solutions/twingate-mcp.git@v0.2.2"
+~/.twingate-mcp/bin/pip install "git+https://github.com/Twingate-Solutions/twingate-mcp.git@v0.3.0"
 ```
 
 The server binary is then `~/.twingate-mcp/bin/twingate-mcp`.
