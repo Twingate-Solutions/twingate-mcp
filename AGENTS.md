@@ -24,6 +24,7 @@ the disagreement.
 | [src/twingate_mcp/client.py](src/twingate_mcp/client.py) | `ReadOnlyClient`, which refuses mutations and sets the User-Agent, plus tenant URL handling and env-var configuration | To change auth, the tenant URL or the read-only guard |
 | [tests/test_server.py](tests/test_server.py) | Unit tests against a fake client, with no network access | Before and after any change |
 | [scripts/live_check.py](scripts/live_check.py) | Calls every tool against a real tenant and prints counts and timings only | Before each release |
+| [CHANGELOG.md](CHANGELOG.md) | Every release and what changed, plus an `[Unreleased]` section | Before releasing; add an entry with each change |
 | [pyproject.toml](pyproject.toml) | Version, and the dependency pins: `mcp` 2.x and `tgcli` pinned to a release tag | When releasing or bumping tgcli |
 
 ## The server in brief
@@ -109,6 +110,8 @@ After setup, check it with a cheap call such as `list_remote_networks` or
 - **Reuse tgcli** for queries and pagination instead of writing new GraphQL by hand. When a
   tgcli query lacks a field, patch the query string locally (see `SHOW_RESOURCE` in
   `server.py`) and add a test that the field is present.
+- **Changelog:** add a line under `[Unreleased]` in [CHANGELOG.md](CHANGELOG.md) for any
+  change a user would notice.
 - **Tests:** `.venv/bin/python -m pytest` must pass. Add a test for each new tool or filter.
   Tests use a fake client and fictional data only (`acme`, `alice@x.com`). Never put real
   tenant names, users or IDs in tests, docs or commit messages.
@@ -121,11 +124,12 @@ When tgcli releases:
    `resolve.py` between the old and new tags.
 2. Add tools for any new **read** commands. Write commands stay out.
 3. Bump the tgcli pin and this package's `version` in `pyproject.toml`, and the version in the
-   README's install command.
+   README's install command. Move the `[Unreleased]` entries in [CHANGELOG.md](CHANGELOG.md)
+   under a new `[X.Y.Z] - YYYY-MM-DD` heading, and update the compare links at the bottom.
 4. Run `pytest`, then `TGCLI_SESSION=<test tenant session> .venv/bin/python scripts/live_check.py`
    against a test tenant. Never run it against a customer tenant without the owner's approval.
 5. Scan the diff for hardcoded keys, then commit, tag `vX.Y.Z`, push, and run
-   `gh release create`.
+   `gh release create`. Use the version's CHANGELOG entry as the release notes.
 
 Show the admin or contributor the exact commands before you push, tag or create a release.
 

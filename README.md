@@ -124,7 +124,7 @@ The server reuses tgcli's client and queries, but every tool is written by hand:
 
 1. Check which queries changed: `git diff <old tag> <new tag> -- src/tgcli/queries src/tgcli/client src/tgcli/pagination.py src/tgcli/resolve.py` in the CLI repo.
 2. Add tools for any new **read** commands. Write commands stay out.
-3. Bump the tgcli pin and this package's `version` in `pyproject.toml`.
+3. Bump the tgcli pin and this package's `version` in `pyproject.toml`, and move the `[Unreleased]` entries in [CHANGELOG.md](CHANGELOG.md) under the new version.
 4. Run the tests and the live check against a test tenant. It prints counts and timings only, no tenant data:
 
    ```bash
@@ -132,7 +132,7 @@ The server reuses tgcli's client and queries, but every tool is written by hand:
    TGCLI_SESSION=<test tenant session> .venv/bin/python scripts/live_check.py
    ```
 
-5. Commit, tag `vX.Y.Z` and create a GitHub release with `gh release create`.
+5. Commit, tag `vX.Y.Z` and create a GitHub release with `gh release create`, using the version's CHANGELOG entry as the release notes.
 
 ## License
 
