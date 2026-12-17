@@ -8,7 +8,10 @@ A **read-only** [MCP](https://modelcontextprotocol.io) server for the Twingate A
 - "Which Service Account keys expire in the next 30 days?"
 - "Show me the untrusted macOS devices."
 
-> **Internal and unsupported.** This is a Twingate Solutions tool for SEs, not a supported Twingate product.
+> [!WARNING]
+> ⚠️ **Community tool, provided as-is, with no support or warranty.** This is not a supported Twingate product and is not covered by Twingate Support. Review it and test it against a non-production tenant before relying on it. Use is governed by the [Apache License 2.0](LICENSE), including its "AS IS", no-warranty (Section 7) and limitation-of-liability (Section 8) terms. Report problems through [GitHub Issues](https://github.com/Twingate-Solutions/twingate-mcp/issues).
+
+The official Twingate Admin API documentation is at [twingate.com/docs/api-overview](https://www.twingate.com/docs/api-overview).
 
 It is built on [tgcli](https://github.com/Twingate-Labs/Twingate-CLI) and reuses its API client (rate-limit retry, pagination past the API's 50-item pages) and its GraphQL queries.
 
@@ -24,7 +27,7 @@ Every API request carries the User-Agent `TwingateMCP/<version> TwingatePythonCL
 
 ## Install
 
-Requires Python 3.10+. The repo is internal, so git must be able to authenticate to GitHub as you. If `gh auth status` shows you logged in, run `gh auth setup-git` once.
+Requires Python 3.10+ and git. Install a tagged release into its own virtual environment:
 
 ```bash
 python3 -m venv ~/.twingate-mcp
@@ -39,21 +42,20 @@ Point the server at a tenant with environment variables:
 
 | Variable | Meaning |
 |---|---|
-| `TWINGATE_NETWORK` | Tenant name: `acme`, `acme.twingate.com` and `https://acme.twingate.com` all work |
+| `TWINGATE_NETWORK` | Tenant domain from the Admin Console address bar, for example `acme.twingate.com` or, for a sharded tenant, `acme.us2.twingate.com`. A bare name such as `acme` means `acme.twingate.com`. |
 | `TWINGATE_API_KEY` | A read-only API key for that tenant |
-| `TWINGATE_STAGING` | `true` for a staging tenant (optional) |
 | `TGCLI_SESSION` | Use instead of the two above: the name of a session saved by `tgcli auth login` (read from the OS keychain) |
 
 ### Claude Code
 
 ```bash
-claude mcp add twingate --env TWINGATE_NETWORK=acme --env TWINGATE_API_KEY=<read-only key> -- ~/.twingate-mcp/bin/twingate-mcp
+claude mcp add twingate --env TWINGATE_NETWORK=acme.twingate.com --env TWINGATE_API_KEY=<read-only key> -- ~/.twingate-mcp/bin/twingate-mcp
 ```
 
 Or reuse a tgcli session, so the key stays in the keychain:
 
 ```bash
-claude mcp add twingate --env TGCLI_SESSION=BlueDog -- ~/.twingate-mcp/bin/twingate-mcp
+claude mcp add twingate --env TGCLI_SESSION=<session name> -- ~/.twingate-mcp/bin/twingate-mcp
 ```
 
 To work with several tenants, add one server per tenant (`twingate-acme`, `twingate-globex`, ...), and name the tenant in your question so Claude picks the right one.
@@ -62,7 +64,7 @@ Pass the session with the `--env` flag and put the server's command after `--`. 
 
 ### Claude Desktop
 
-Add this to `claude_desktop_config.json` (Settings → Developer → Edit Config), then restart Claude Desktop:
+Add this to `claude_desktop_config.json` (Settings → Developer → Edit Config), then restart Claude Desktop. This stores the API key in plain text in that file; keep the file private.
 
 ```json
 {
@@ -70,7 +72,7 @@ Add this to `claude_desktop_config.json` (Settings → Developer → Edit Config
     "twingate": {
       "command": "/Users/<you>/.twingate-mcp/bin/twingate-mcp",
       "env": {
-        "TWINGATE_NETWORK": "acme",
+        "TWINGATE_NETWORK": "acme.twingate.com",
         "TWINGATE_API_KEY": "<read-only key>"
       }
     }
@@ -108,9 +110,13 @@ Tools that take an object accept its ID or exact name (Users: ID or email). List
 
 ```bash
 python3 -m venv .venv
-.venv/bin/pip install -e ../Twingate-CLI -e ".[dev]"
+.venv/bin/pip install -e ".[dev]"
 .venv/bin/python -m pytest
 ```
+
+To work on tgcli at the same time, also install your checkout of it in editable mode: `.venv/bin/pip install -e ../Twingate-CLI`.
+
+Contributions are welcome. The server stays read-only: pull requests that add tools which change a tenant won't be accepted. Add a test for each change, use fictional data only (never a real tenant, user or ID), and add a line to [CHANGELOG.md](CHANGELOG.md). [AGENTS.md](AGENTS.md) has the full rules, and is also the guide for AI assistants working in this repository.
 
 Try the tools by hand with the MCP Inspector:
 
@@ -133,6 +139,10 @@ The server reuses tgcli's client and queries, but every tool is written by hand:
    ```
 
 5. Commit, tag `vX.Y.Z` and create a GitHub release with `gh release create`, using the version's CHANGELOG entry as the release notes.
+
+## Security
+
+To report a vulnerability, see [SECURITY.md](SECURITY.md). Don't open a public issue.
 
 ## License
 

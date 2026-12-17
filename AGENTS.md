@@ -10,11 +10,6 @@ API documentation is at <https://www.twingate.com/docs/api-overview>. If this re
 the official documentation disagree, the official documentation is right. Tell the admin about
 the disagreement.
 
-> [!IMPORTANT]
-> **This repository is not public yet.** The [Before public release](#before-public-release)
-> section at the end lists what has to be decided or done first. Delete that section when the
-> repository is published. Until then, the install steps below are the **internal** ones.
-
 ## What this repository contains
 
 | Path | What it is | When to read it |
@@ -24,6 +19,7 @@ the disagreement.
 | [src/twingate_mcp/client.py](src/twingate_mcp/client.py) | `ReadOnlyClient`, which refuses mutations and sets the User-Agent, plus tenant URL handling and env-var configuration | To change auth, the tenant URL or the read-only guard |
 | [tests/test_server.py](tests/test_server.py) | Unit tests against a fake client, with no network access | Before and after any change |
 | [scripts/live_check.py](scripts/live_check.py) | Calls every tool against a real tenant and prints counts and timings only | Before each release |
+| [SECURITY.md](SECURITY.md) | How to report a vulnerability | If you find a security problem |
 | [CHANGELOG.md](CHANGELOG.md) | Every release and what changed, plus an `[Unreleased]` section | Before releasing; add an entry with each change |
 | [pyproject.toml](pyproject.toml) | Version, and the dependency pins: `mcp` 2.x and `tgcli` pinned to a release tag | When releasing or bumping tgcli |
 
@@ -141,83 +137,3 @@ Show the admin or contributor the exact commands before you push, tag or create 
   Code plugin with Twingate product knowledge. It pairs well with this server but isn't
   required.
 
----
-
-## Before public release
-
-<!-- Delete this whole section, and the IMPORTANT note at the top, when the repo is published. -->
-
-Status as of 2026-12-08: internal repository `Twingate-Solutions/twingate-mcp`, v0.2.2, Apache
-License 2.0, announced to SEs only. Each item below is a decision or a task that has to be
-settled before the repository goes public. ✅ means already done.
-
-### Decisions needed (owner: Chris unless noted)
-
-| # | Question | Why it matters | Facts found so far |
-|---|---|---|---|
-| 1 | **Is this the Twingate MCP server, or one of several?** | `Twingate-Community/twingate-mcp` already exists: a private repo described as "MCP Server used for interacting with the Twingate API", last pushed 2025-09-17. A third-party `cblack34/twingate-mcp` is public. Two Twingate repos with the same name will confuse customers. | Find out who owns the Community repo, and whether to merge, replace or rename. |
-| 2 | **Which org and repo name?** | Twingate-Solutions (where pam-recipes and twingate-assistant live) or Twingate-Labs (where tgcli lives). This decides the install URLs, README links and the support story. | Currently Twingate-Solutions. |
-| 3 | **How do people install it?** | Today it's `pip install git+https://…@vX.Y.Z`. PyPI (`pip install` / `uvx twingate-mcp`) is the usual route for MCP servers, but **PyPI rejects packages with git dependencies**, and the name **`tgcli` on PyPI belongs to an unrelated Telegram client**. | `twingate-mcp` is free on PyPI as of 2026-12-08. PyPI needs tgcli published under another name (for example `twingate-cli`, also free), or tgcli vendored. A git-URL install from a public repo works with no auth. |
-| 4 | **Support statement and warning banner wording** | Customers need to know it's unsupported, and where to report bugs. | Reuse the pam-recipes banner (Apache 2.0 "AS IS", Sections 7 and 8). Decide: GitHub Issues only, or also Twingate Support? |
-| 5 | **Is a Security / Legal review required?** | It handles API keys and returns tenant data to an LLM. Other public Twingate-Solutions tools may have needed sign-off. | Not started. Find out the process from whoever approved pam-recipes / twingate-assistant. |
-| 6 | **Keep or change the User-Agent disclosure?** | The README says MCP traffic is identifiable by `TwingateMCP/<version>`. Customers will read that as Twingate tracking usage. | Whether Twingate's API logs actually capture the User-Agent is still unconfirmed. |
-| 7 | **Copyright holder line** | The LICENSE appendix still has the `[yyyy] [name of copyright owner]` placeholder. | Same as Twingate-CLI. Fill it in (for example "Copyright 2026 Twingate Inc.") if Legal wants it. |
-| 8 | **Supported clients and platforms** | Only tested with Claude Code and Claude Desktop on macOS, Python 3.10+. The keychain (`TGCLI_SESSION`) differs on Windows and Linux. | Decide what to claim, and test Windows/Linux if claiming them. |
-
-### Tasks
-
-**Repository content**
-
-- [x] ✅ Apache License 2.0 `LICENSE`, and `license = "Apache-2.0"` in `pyproject.toml` (v0.2.2).
-- [ ] Rewrite the README for customers:
-  - replace "Internal and unsupported … for SEs" with the public warning banner;
-  - remove the `gh auth setup-git` step;
-  - use the public install URL or the PyPI command;
-  - document sharded tenant URLs (`acme.us2.twingate.com`);
-  - link the official API docs.
-- [ ] Remove the IMPORTANT note at the top of this file and this whole section.
-- [ ] Add `CLAUDE.md` (`@AGENTS.md` plus notes for Claude), following twingate-pam-recipes.
-- [ ] Optional: add `llms.txt` (a link index for assistants without a clone), following
-  twingate-pam-recipes.
-- [ ] Add `SECURITY.md`: how to report a vulnerability (security@ address or GitHub private
-  advisories) and what's in scope.
-- [ ] Add `CONTRIBUTING.md`, or a short README section: read-only rule, tests required,
-  fictional data only.
-- [ ] Optional: add issue templates (bug report: client, OS, version, sanitized error output).
-- [x] ✅ Remove the internal tenant name from the `scripts/live_check.py` docstring; it now
-  reads `<test tenant session>`.
-- [x] ✅ Add `.DS_Store` to `.gitignore`.
-
-**History and secrets**
-
-- [ ] Scan the **whole git history** (`git log --all -p`) for keys, tenant names, emails and
-  internal URLs. As of 2026-12-08 the only finding is an internal test-tenant name in
-  older versions of the `live_check.py` docstring (removed from the current file). Decide
-  whether that is acceptable in history or needs a squash or rewrite before publishing.
-- [ ] Run a secret scanner (for example `gitleaks detect`) over the full history.
-
-**Packaging and CI**
-
-- [ ] Carry out the install decision (item 3). If PyPI: publish tgcli under a free name, depend
-  on it by version range, and set up trusted publishing for `twingate-mcp`.
-- [ ] Add GitHub Actions to run `pytest` on pull requests, on Python 3.10–3.13 across macOS,
-  Linux and Windows.
-- [ ] Optional: a weekly job that runs the tests against tgcli `main`, to catch breaking CLI
-  changes early.
-- [ ] Optional: list it in MCP directories (the official MCP registry, and Claude's connector
-  directory if it's eligible) once installs work without auth.
-
-**Verification**
-
-- [ ] Run `scripts/live_check.py` against a **sharded** tenant and a large tenant (thousands of
-  users or devices), and record the timings in Limitations.
-- [ ] Confirm the enum values never seen live: user roles `DEVOPS` / `SUPPORT`, user states
-  `DISABLED` / `PENDING`.
-- [ ] Do a clean install from the public URL on a machine with no GitHub auth.
-
-**Communication**
-
-- [ ] Change the repository visibility to public (owner: org admin).
-- [ ] Tell the SEs in #team-solutions-engineers about the new install URL, and that they can
-  now share it with customers.
-- [ ] Make sure Support knows the tool exists and that it's unsupported.

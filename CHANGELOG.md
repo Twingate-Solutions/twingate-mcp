@@ -11,12 +11,18 @@ specific version with `pip install "git+https://github.com/Twingate-Solutions/tw
 
 ## [Unreleased]
 
+First public release.
+
 ### Added
-- `AGENTS.md`: a guide for AI assistants that set up, use or change the server, with a
-  checklist of what to settle before a public release.
+- `AGENTS.md`: a guide for AI assistants that set up, use or change the server. `CLAUDE.md`
+  points Claude Code at it.
+- `SECURITY.md`: how to report a vulnerability privately, and what's in scope.
 - `CHANGELOG.md`: this file.
 
 ### Changed
+- The README is written for public users: a warning banner (unsupported, Apache 2.0 "AS IS"),
+  no GitHub authentication step for installs, guidance for sharded tenant domains
+  (`acme.us2.twingate.com`), and a contributing section.
 - The `scripts/live_check.py` usage example no longer names an internal test tenant.
 - `.DS_Store` is now in `.gitignore`.
 
