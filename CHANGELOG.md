@@ -11,6 +11,9 @@ specific version with `pip install "git+https://github.com/Twingate-Solutions/tw
 
 ## [Unreleased]
 
+### Added
+- Setup instructions for Grok Build, tested end to end.
+
 ## [0.4.0] - 2026-12-21
 
 Works with MCP clients beyond Claude. Tested end to end in GitHub Copilot CLI and Gemini CLI.

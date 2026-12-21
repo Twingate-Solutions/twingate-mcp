@@ -27,7 +27,7 @@ Every API request carries the User-Agent `TwingateMCP/<version> TwingatePythonCL
 
 ## Install
 
-The server is a local [MCP](https://modelcontextprotocol.io) server: your AI client starts it on your machine and talks to it over stdio. It works with any MCP client that can run a local server, including Claude Code, Claude Desktop, Cursor, VS Code (GitHub Copilot), Windsurf, Gemini CLI, GitHub Copilot CLI and OpenAI Codex CLI.
+The server is a local [MCP](https://modelcontextprotocol.io) server: your AI client starts it on your machine and talks to it over stdio. It works with any MCP client that can run a local server, including Claude Code, Claude Desktop, Cursor, VS Code (GitHub Copilot), Windsurf, Gemini CLI, GitHub Copilot CLI, Grok Build and OpenAI Codex CLI.
 
 **Recommended: run it with `uvx`.** Install [uv](https://docs.astral.sh/uv/getting-started/installation/) once. Then every client config below uses the same command, and uv fetches and caches the release on first start:
 
@@ -172,6 +172,16 @@ Gemini CLI must also be able to reach a model. Its free Google sign-in (Gemini C
 Or run `copilot mcp add twingate --env TGCLI_SESSION=acme -- uvx --from git+https://github.com/Twingate-Solutions/twingate-mcp.git@v0.4.0 twingate-mcp`.
 
 Copilot asks before each tool call. To allow every Twingate tool for one run, start it with `copilot --allow-tool='twingate'`.
+
+### Grok Build
+
+Grok Build's agent (`grok`) also picks up servers you've already added to Claude Code (`~/.claude.json`) or Cursor (`~/.cursor/mcp.json`). To add the server to Grok itself, in `~/.grok/config.toml`:
+
+```bash
+grok mcp add twingate -e TGCLI_SESSION=acme -- uvx --from git+https://github.com/Twingate-Solutions/twingate-mcp.git@v0.4.0 twingate-mcp
+```
+
+Add `--scope project` to save it in `./.grok/config.toml` instead. Grok only starts project servers in folders you have trusted. Run `grok mcp doctor` to check that the server starts and lists its tools.
 
 ### OpenAI Codex CLI (and the ChatGPT desktop app)
 

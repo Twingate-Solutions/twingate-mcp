@@ -52,8 +52,8 @@ the disagreement.
 Ask these questions, or infer the answers from their environment, before you give commands:
 
 1. **Which MCP client?** The README has a setup section for Claude Code, Claude Desktop,
-   Cursor, VS Code, Windsurf, Gemini CLI, GitHub Copilot CLI and Codex CLI (which the
-   ChatGPT desktop app also reads). Any other client that runs local stdio servers needs the
+   Cursor, VS Code, Windsurf, Gemini CLI, GitHub Copilot CLI, Grok Build and Codex CLI (which
+   the ChatGPT desktop app also reads). Any other client that runs local stdio servers needs the
    same command and env vars in its own format. Clients that only take a remote server URL, such as ChatGPT on the
    web, can't use this server. Prefer the `uvx` command, which needs no install path.
 2. **What is the tenant URL?** Take it from the Admin Console address bar. Pass the **full
