@@ -1,3 +1,6 @@
+# Copyright (c) Twingate Inc. and others
+# SPDX-License-Identifier: Apache-2.0
+
 """Call every tool against a real tenant and print one line per call. Read-only, like the server.
 
     TGCLI_SESSION=<test tenant session> .venv/bin/python scripts/live_check.py

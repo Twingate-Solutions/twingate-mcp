@@ -1,3 +1,6 @@
+# Copyright (c) Twingate Inc. and others
+# SPDX-License-Identifier: Apache-2.0
+
 """A read-only TwingateClient, configured from the environment.
 
 Two ways to point the server at a tenant:

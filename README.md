@@ -275,4 +275,4 @@ To report a vulnerability, see [SECURITY.md](SECURITY.md). Don't open a public i
 
 ## License
 
-Apache License 2.0. See [LICENSE](LICENSE).
+Apache License 2.0. See [LICENSE](LICENSE). Contributions to this project are released under the same license ([GitHub Terms of Service, section D.6](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service#6-contributions-under-repository-license)).

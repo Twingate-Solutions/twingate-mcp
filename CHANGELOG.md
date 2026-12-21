@@ -11,7 +11,15 @@ specific version with `pip install "git+https://github.com/Twingate-Solutions/tw
 
 ## [Unreleased]
 
+### Changed
+- tgcli is pinned to **v3.2.5**, the first release under the Apache License 2.0. Earlier pins
+  (v3.2.4 and before) pointed at releases whose LICENSE file was the GNU GPL v3. v3.2.5 changes
+  no query, client or pagination code the server uses.
+
 ### Added
+- A Twingate copyright notice at the top of `LICENSE`, and SPDX license headers in each
+  source file.
+- A README note that contributions are released under the project's license.
 - Setup instructions for Grok Build, tested end to end.
 - A VS Code note to choose GitHub Copilot as the chat agent: other agents in VS Code, such as
   Claude, don't use VS Code's `mcp.json`.

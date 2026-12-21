@@ -1,3 +1,6 @@
+# Copyright (c) Twingate Inc. and others
+# SPDX-License-Identifier: Apache-2.0
+
 """Tests against a fake GraphQL API: the client is swapped for one that answers from canned data."""
 
 from __future__ import annotations

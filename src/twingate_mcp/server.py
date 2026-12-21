@@ -1,3 +1,6 @@
+# Copyright (c) Twingate Inc. and others
+# SPDX-License-Identifier: Apache-2.0
+
 """Twingate MCP server: read-only tools over the Twingate Admin GraphQL API.
 
 Every tool reuses tgcli's client (throttle retry, pagination) and query strings. No tool sends a mutation, and the
