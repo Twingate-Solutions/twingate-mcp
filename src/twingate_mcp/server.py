@@ -72,10 +72,57 @@ def tool() -> Callable[[Callable[..., Any]], Callable[..., Any]]:
                 raise ToolError(f"Could not reach the Twingate API: {exc}") from exc
 
         annotations = ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False)
-        mcp.tool(annotations=annotations)(wrapper)
+        mcp.tool(description=_describe(fn), annotations=annotations)(wrapper)
+        registered = mcp._tool_manager.get_tool(fn.__name__)
+        registered.parameters = _portable_schema(registered.parameters)
         return fn
 
     return register
+
+
+# Advice that INSTRUCTIONS gives once. Not every MCP client passes server instructions to its model, but they all pass
+# tool descriptions, so the advice that matters for a tool is repeated in its description.
+_LIST_HINT = (
+    " Returns {total, returned, truncated, items}. If truncated is true, narrow the filters rather than raising the"
+    " limit. Reads the whole collection from the API, so it is slow on large tenants."
+)
+_ACCESS_HINT = " For access questions, who_can_access and user_access answer in one call."
+_ACCESS_HINT_TOOLS = {"get_resource", "get_group", "get_user", "list_users", "list_groups", "list_resources"}
+
+
+def _describe(fn: Callable[..., Any]) -> str:
+    text = " ".join((fn.__doc__ or "").split())
+    if fn.__name__.startswith("list_"):
+        text += _LIST_HINT
+    if fn.__name__ in _ACCESS_HINT_TOOLS:
+        text += _ACCESS_HINT
+    return text
+
+
+def _portable_schema(schema: Any) -> Any:
+    """Simplify a tool's input schema to the JSON Schema subset every major model API accepts.
+
+    Pydantic writes an optional argument as anyOf [<type>, null] with default null, plus a title for every field.
+    Function-calling APIs and MCP clients differ in how much of JSON Schema they accept (some clients rewrite or
+    reject anyOf and null types), so the server sends plain types. An argument left out of the call still defaults
+    to None, so the plain type, not required, means the same thing.
+    """
+    if isinstance(schema, list):
+        return [_portable_schema(item) for item in schema]
+    if not isinstance(schema, dict):
+        return schema
+    out = {k: _portable_schema(v) for k, v in schema.items() if k != "title"}
+    any_of = out.get("anyOf")
+    if isinstance(any_of, list):
+        non_null = [s for s in any_of if s != {"type": "null"}]
+        if len(non_null) == 1 and len(non_null) < len(any_of):
+            del out["anyOf"]
+            out = {**non_null[0], **out}
+            if out.get("default", ...) is None:
+                del out["default"]
+    if isinstance(out.get("properties"), dict):
+        out["properties"] = {name: _portable_schema(prop) for name, prop in schema["properties"].items()}
+    return out
 
 
 _client: ReadOnlyClient | None = None

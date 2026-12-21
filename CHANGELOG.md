@@ -11,6 +11,26 @@ specific version with `pip install "git+https://github.com/Twingate-Solutions/tw
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-21
+
+Works with MCP clients beyond Claude. Tested end to end in GitHub Copilot CLI and Gemini CLI.
+
+### Added
+- Setup instructions for Cursor, VS Code (GitHub Copilot), Windsurf, Gemini CLI, GitHub
+  Copilot CLI and OpenAI Codex CLI, alongside Claude Code and Claude Desktop.
+- A one-line launch with `uvx`, which needs no virtual environment or install path.
+- A README section on where tenant data goes: to whichever AI provider the client uses.
+- Gemini CLI notes: it only starts MCP servers in trusted folders, and which sign-in methods
+  still work.
+
+### Changed
+- Tool input schemas use plain JSON Schema types instead of `anyOf [<type>, null]`, and no
+  `title` fields, the subset every major function-calling API accepts. Optional
+  arguments still default to empty, and an explicit `null` is still accepted.
+- Tool descriptions now carry the usage advice that was only in the server instructions (how
+  to handle `truncated`, that large tenants are slow, and to prefer `who_can_access` /
+  `user_access`), because not every client passes server instructions to its model.
+
 ## [0.3.0] - 2026-12-17
 
 First public release.
@@ -84,7 +104,8 @@ First internal release, for Twingate SEs. Unsupported.
 - Authentication through a `tgcli auth login` keychain session (`TGCLI_SESSION`) or
   `TWINGATE_NETWORK` + `TWINGATE_API_KEY`.
 
-[Unreleased]: https://github.com/Twingate-Solutions/twingate-mcp/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/Twingate-Solutions/twingate-mcp/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/Twingate-Solutions/twingate-mcp/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Twingate-Solutions/twingate-mcp/compare/v0.2.2...v0.3.0
 [0.2.2]: https://github.com/Twingate-Solutions/twingate-mcp/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/Twingate-Solutions/twingate-mcp/compare/v0.2.0...v0.2.1

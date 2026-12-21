@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import base64
 from datetime import datetime, timedelta, timezone
 
@@ -271,3 +272,24 @@ def test_requests_identify_the_mcp_server(monkeypatch):
     ReadOnlyClient("t", url="https://acme.twingate.com/api/graphql/", token="k").execute("{ users { id } }")
     assert sent["User-agent"].startswith(f"TwingateMCP/{version('twingate-mcp')} TwingatePythonCLI/")
     assert sent["X-API-KEY"] == "k"
+
+
+def test_tool_schemas_are_portable():
+    """Input schemas avoid anyOf, null types and titles, which some function-calling APIs (e.g. Gemini) reject."""
+    for tool in asyncio.run(server.mcp.list_tools()):
+        text = json.dumps(tool.input_schema)
+        assert "anyOf" not in text and '"null"' not in text and '"title"' not in text, tool.name
+
+
+def test_optional_arguments_still_accept_null(use):
+    """Dropping null from the advertised schema must not stop a client that sends null explicitly."""
+    use({"remoteNetworks(": {"remoteNetworks": page([{"id": "n", "name": "AWS", "isActive": True, "createdAt": "t", "connectors": conn([]), "resources": conn([])}])}})
+    result = asyncio.run(server.mcp.call_tool("list_remote_networks", {"name_contains": None}))
+    assert "AWS" in str(result)
+
+
+def test_usage_advice_is_in_tool_descriptions():
+    """Clients that ignore server instructions still see the advice in each tool's description."""
+    tools = {t.name: t.description for t in asyncio.run(server.mcp.list_tools())}
+    assert all("truncated" in d for n, d in tools.items() if n.startswith("list_"))
+    assert "who_can_access" in tools["get_resource"]

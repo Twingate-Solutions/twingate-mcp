@@ -27,14 +27,22 @@ Every API request carries the User-Agent `TwingateMCP/<version> TwingatePythonCL
 
 ## Install
 
-Requires Python 3.10+ and git. Install a tagged release into its own virtual environment:
+The server is a local [MCP](https://modelcontextprotocol.io) server: your AI client starts it on your machine and talks to it over stdio. It works with any MCP client that can run a local server, including Claude Code, Claude Desktop, Cursor, VS Code (GitHub Copilot), Windsurf, Gemini CLI, GitHub Copilot CLI and OpenAI Codex CLI.
+
+**Recommended: run it with `uvx`.** Install [uv](https://docs.astral.sh/uv/getting-started/installation/) once. Then every client config below uses the same command, and uv fetches and caches the release on first start:
+
+```
+command: uvx
+args:    --from git+https://github.com/Twingate-Solutions/twingate-mcp.git@v0.4.0 twingate-mcp
+```
+
+**Or install it with pip** (Python 3.10+ and git), and use the binary's full path as the command with no arguments:
 
 ```bash
 python3 -m venv ~/.twingate-mcp
-~/.twingate-mcp/bin/pip install "git+https://github.com/Twingate-Solutions/twingate-mcp.git@v0.3.0"
+~/.twingate-mcp/bin/pip install "git+https://github.com/Twingate-Solutions/twingate-mcp.git@v0.4.0"
+# command: ~/.twingate-mcp/bin/twingate-mcp   (Windows: %USERPROFILE%\.twingate-mcp\Scripts\twingate-mcp.exe)
 ```
-
-The server binary is then `~/.twingate-mcp/bin/twingate-mcp`.
 
 ## Configure
 
@@ -44,41 +52,150 @@ Point the server at a tenant with environment variables:
 |---|---|
 | `TWINGATE_NETWORK` | Tenant domain from the Admin Console address bar, for example `acme.twingate.com` or, for a sharded tenant, `acme.us2.twingate.com`. A bare name such as `acme` means `acme.twingate.com`. |
 | `TWINGATE_API_KEY` | A read-only API key for that tenant |
-| `TGCLI_SESSION` | Use instead of the two above: the name of a session saved by `tgcli auth login` (read from the OS keychain) |
+| `TGCLI_SESSION` | Use instead of the two above: the name of a session saved by `tgcli auth login`, read from the OS keychain |
+
+**Keeping the key safe.** Most client configs are plain-text files, so a key written into them is stored in plain text. Prefer one of these:
+
+- **A tgcli session** (`TGCLI_SESSION`), so the key stays in the macOS Keychain or Windows Credential Manager. This needs a desktop keychain: it doesn't work in Docker or on headless Linux.
+- **Your client's secret support:** a password prompt in VS Code, environment-variable references in Cursor, Gemini CLI, Copilot CLI and Codex (shown below).
+
+Add one server per tenant (`twingate-acme`, `twingate-globex`, ...), and name the tenant in your question so the assistant picks the right one.
+
+## Connect your AI client
+
+The examples use `uvx` and an API key. For a tgcli session, replace both `TWINGATE_*` variables with `TGCLI_SESSION`. For a pip install, replace the command and arguments with the binary's path. Start a new chat or session after adding the server so the tools load.
 
 ### Claude Code
 
 ```bash
-claude mcp add twingate --env TWINGATE_NETWORK=acme.twingate.com --env TWINGATE_API_KEY=<read-only key> -- ~/.twingate-mcp/bin/twingate-mcp
+claude mcp add --scope user twingate --env TWINGATE_NETWORK=acme.twingate.com --env TWINGATE_API_KEY=<read-only key> -- uvx --from git+https://github.com/Twingate-Solutions/twingate-mcp.git@v0.4.0 twingate-mcp
 ```
 
-Or reuse a tgcli session, so the key stays in the keychain:
-
-```bash
-claude mcp add twingate --env TGCLI_SESSION=<session name> -- ~/.twingate-mcp/bin/twingate-mcp
-```
-
-To work with several tenants, add one server per tenant (`twingate-acme`, `twingate-globex`, ...), and name the tenant in your question so Claude picks the right one.
-
-Pass the session with the `--env` flag and put the server's command after `--`. Without them, Claude Code saves `TGCLI_SESSION=...` as the program to run and fails with `Executable not found in $PATH`.
+Put the `--env` flags before `--` and the server command after it. Otherwise Claude Code saves `TWINGATE_...=...` as the program to run and fails with `Executable not found in $PATH`.
 
 ### Claude Desktop
 
-Add this to `claude_desktop_config.json` (Settings → Developer → Edit Config), then restart Claude Desktop. This stores the API key in plain text in that file; keep the file private.
+Settings → Developer → Edit Config opens `claude_desktop_config.json`. Add the server, then restart Claude Desktop:
 
 ```json
 {
   "mcpServers": {
     "twingate": {
-      "command": "/Users/<you>/.twingate-mcp/bin/twingate-mcp",
-      "env": {
-        "TWINGATE_NETWORK": "acme.twingate.com",
-        "TWINGATE_API_KEY": "<read-only key>"
-      }
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/Twingate-Solutions/twingate-mcp.git@v0.4.0", "twingate-mcp"],
+      "env": { "TWINGATE_NETWORK": "acme.twingate.com", "TWINGATE_API_KEY": "<read-only key>" }
     }
   }
 }
 ```
+
+If Claude Desktop can't find `uvx`, use its full path (`which uvx`). Desktop apps don't always inherit your shell's `PATH`.
+
+### Cursor
+
+`~/.cursor/mcp.json` (all projects) or `.cursor/mcp.json` (one project). `${env:NAME}` reads the key from your environment instead of the file:
+
+```json
+{
+  "mcpServers": {
+    "twingate": {
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/Twingate-Solutions/twingate-mcp.git@v0.4.0", "twingate-mcp"],
+      "env": { "TWINGATE_NETWORK": "acme.twingate.com", "TWINGATE_API_KEY": "${env:TWINGATE_API_KEY}" }
+    }
+  }
+}
+```
+
+### VS Code (GitHub Copilot agent mode)
+
+`.vscode/mcp.json` in a workspace, or your user configuration (Command Palette → **MCP: Open User Configuration**). VS Code asks for the key the first time the server starts and stores it securely:
+
+```json
+{
+  "inputs": [
+    { "type": "promptString", "id": "twingate-api-key", "description": "Twingate read-only API key", "password": true }
+  ],
+  "servers": {
+    "twingate": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/Twingate-Solutions/twingate-mcp.git@v0.4.0", "twingate-mcp"],
+      "env": { "TWINGATE_NETWORK": "acme.twingate.com", "TWINGATE_API_KEY": "${input:twingate-api-key}" }
+    }
+  }
+}
+```
+
+### Windsurf
+
+Open the MCP config file from Windsurf's MCP settings, since its location has changed between versions. It uses the same `mcpServers` format as Cursor above.
+
+### Gemini CLI
+
+`~/.gemini/settings.json` (all projects) or `.gemini/settings.json` (one project). `$TWINGATE_API_KEY` is read from your environment:
+
+```json
+{
+  "mcpServers": {
+    "twingate": {
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/Twingate-Solutions/twingate-mcp.git@v0.4.0", "twingate-mcp"],
+      "env": { "TWINGATE_NETWORK": "acme.twingate.com", "TWINGATE_API_KEY": "$TWINGATE_API_KEY" }
+    }
+  }
+}
+```
+
+Gemini CLI only starts MCP servers in folders you have trusted, including servers from your user settings. If `gemini mcp list` shows the server as **Disabled**, start `gemini` in that folder and trust it when asked.
+
+Gemini CLI must also be able to reach a model. Its free Google sign-in (Gemini Code Assist for individuals) now refuses Gemini CLI, and a Workspace account needs a Gemini Code Assist license. Without one, use Vertex AI (`GOOGLE_GENAI_USE_VERTEXAI=true`, `GOOGLE_CLOUD_PROJECT` and `GOOGLE_CLOUD_LOCATION`, with `gcloud auth application-default login`) or a `GEMINI_API_KEY`.
+
+### GitHub Copilot CLI
+
+`~/.copilot/mcp-config.json`. `${TWINGATE_API_KEY}` is read from your environment:
+
+```json
+{
+  "mcpServers": {
+    "twingate": {
+      "type": "local",
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/Twingate-Solutions/twingate-mcp.git@v0.4.0", "twingate-mcp"],
+      "env": { "TWINGATE_NETWORK": "acme.twingate.com", "TWINGATE_API_KEY": "${TWINGATE_API_KEY}" },
+      "tools": ["*"]
+    }
+  }
+}
+```
+
+Or run `copilot mcp add twingate --env TGCLI_SESSION=acme -- uvx --from git+https://github.com/Twingate-Solutions/twingate-mcp.git@v0.4.0 twingate-mcp`.
+
+Copilot asks before each tool call. To allow every Twingate tool for one run, start it with `copilot --allow-tool='twingate'`.
+
+### OpenAI Codex CLI (and the ChatGPT desktop app)
+
+`~/.codex/config.toml`. `env_vars` forwards the key from your environment instead of storing it in the file:
+
+```toml
+[mcp_servers.twingate]
+command = "uvx"
+args = ["--from", "git+https://github.com/Twingate-Solutions/twingate-mcp.git@v0.4.0", "twingate-mcp"]
+env_vars = ["TWINGATE_API_KEY"]
+
+[mcp_servers.twingate.env]
+TWINGATE_NETWORK = "acme.twingate.com"
+```
+
+The ChatGPT desktop app reads the same Codex configuration. **ChatGPT on the web can't use this server**: it only connects to remote MCP servers over HTTPS, and this server runs locally.
+
+### Other clients
+
+Any MCP client that runs local (stdio) servers works: give it the command, arguments and environment variables above. Clients that only accept a remote server URL (ChatGPT web, Microsoft Copilot Studio and similar) aren't supported.
+
+## Where your tenant data goes
+
+The server sends tenant data (user emails, device serial numbers, Resource addresses, Group membership) only to your AI client. The client then sends it to whichever model provider it uses: Anthropic, OpenAI, Google, Microsoft or another. Check that this fits your organization's data policies for that provider before connecting a production tenant.
 
 ## Tools
 
@@ -130,7 +247,7 @@ The server reuses tgcli's client and queries, but every tool is written by hand:
 
 1. Check which queries changed: `git diff <old tag> <new tag> -- src/tgcli/queries src/tgcli/client src/tgcli/pagination.py src/tgcli/resolve.py` in the CLI repo.
 2. Add tools for any new **read** commands. Write commands stay out.
-3. Bump the tgcli pin and this package's `version` in `pyproject.toml`, and move the `[Unreleased]` entries in [CHANGELOG.md](CHANGELOG.md) under the new version.
+3. Bump the tgcli pin and this package's `version` in `pyproject.toml`, update every `@vX.Y.Z` in this README, and move the `[Unreleased]` entries in [CHANGELOG.md](CHANGELOG.md) under the new version.
 4. Run the tests and the live check against a test tenant. It prints counts and timings only, no tenant data:
 
    ```bash

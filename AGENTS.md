@@ -51,9 +51,11 @@ the disagreement.
 
 Ask these questions, or infer the answers from their environment, before you give commands:
 
-1. **Which MCP client?** For Claude Code, use `claude mcp add`. For Claude Desktop, use
-   `claude_desktop_config.json`. Other clients need the same command and env vars in their
-   own format.
+1. **Which MCP client?** The README has a setup section for Claude Code, Claude Desktop,
+   Cursor, VS Code, Windsurf, Gemini CLI, GitHub Copilot CLI and Codex CLI (which the
+   ChatGPT desktop app also reads). Any other client that runs local stdio servers needs the
+   same command and env vars in its own format. Clients that only take a remote server URL, such as ChatGPT on the
+   web, can't use this server. Prefer the `uvx` command, which needs no install path.
 2. **What is the tenant URL?** Take it from the Admin Console address bar. Pass the **full
    domain** for sharded tenants (`acme.us2.twingate.com`): the short form `acme` assumes
    `acme.twingate.com`. Set `TWINGATE_STAGING=true` only for Twingate's internal staging
@@ -61,8 +63,12 @@ Ask these questions, or infer the answers from their environment, before you giv
 3. **How will the key be stored?**
    - Preferred: a `tgcli auth login` session, so the key stays in the OS keychain and the
      config only holds `TGCLI_SESSION=<name>`.
-   - Otherwise: `TWINGATE_NETWORK` + `TWINGATE_API_KEY` env vars in the MCP client config.
-     Warn the admin that this stores the key in plain text in that file.
+   - Otherwise: `TWINGATE_NETWORK` + `TWINGATE_API_KEY`. Use the client's secret support
+     where it has one (a VS Code `inputs` prompt, `${env:...}` in Cursor, `$VAR` in Gemini
+     CLI, `${VAR}` in Copilot CLI, `env_vars` in Codex). Otherwise warn the admin that the key is stored in plain text in
+     the config file.
+   - Keychain sessions need a desktop keychain. They don't work in Docker or on headless
+     Linux.
 4. **Is the key read-only?** If it isn't, recommend creating one under Admin Console →
    Settings → API → Generate Token → **Read**.
 5. **How many tenants?** Register one server per tenant, with names that make the tenant
@@ -100,6 +106,11 @@ After setup, check it with a cheap call such as `list_remote_networks` or
 - **No telemetry.** The server talks only to the tenant's GraphQL endpoint. The User-Agent
   (`TwingateMCP/<version> TwingatePythonCLI/<tgcli version>`) is the only usage signal, and
   the README discloses it.
+- **Keep tool schemas portable.** `tool()` simplifies each input schema to plain JSON
+  Schema types (no `anyOf`/null, no titles), and repeats key advice in tool descriptions,
+  because clients differ in what they accept and not all pass server instructions to the
+  model. Keep `test_tool_schemas_are_portable` and `test_usage_advice_is_in_tool_descriptions`
+  passing.
 - **Errors reach the model only as `ToolError`.** Register new tools with the `tool()`
   decorator in `server.py`. It turns tgcli, pagination, validation and network errors into
   readable messages.
@@ -119,8 +130,8 @@ When tgcli releases:
 1. In the CLI repository, diff `src/tgcli/queries`, `src/tgcli/client`, `pagination.py` and
    `resolve.py` between the old and new tags.
 2. Add tools for any new **read** commands. Write commands stay out.
-3. Bump the tgcli pin and this package's `version` in `pyproject.toml`, and the version in the
-   README's install command. Move the `[Unreleased]` entries in [CHANGELOG.md](CHANGELOG.md)
+3. Bump the tgcli pin and this package's `version` in `pyproject.toml`, and every `@vX.Y.Z`
+   in the README's install and client examples. Move the `[Unreleased]` entries in [CHANGELOG.md](CHANGELOG.md)
    under a new `[X.Y.Z] - YYYY-MM-DD` heading, and update the compare links at the bottom.
 4. Run `pytest`, then `TGCLI_SESSION=<test tenant session> .venv/bin/python scripts/live_check.py`
    against a test tenant. Never run it against a customer tenant without the owner's approval.
