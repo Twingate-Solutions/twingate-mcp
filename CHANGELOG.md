@@ -13,6 +13,8 @@ specific version with `pip install "git+https://github.com/Twingate-Solutions/tw
 
 ### Added
 - Setup instructions for Grok Build, tested end to end.
+- A VS Code note to choose GitHub Copilot as the chat agent: other agents in VS Code, such as
+  Claude, don't use VS Code's `mcp.json`.
 
 ## [0.4.0] - 2026-12-21
 

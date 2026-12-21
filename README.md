@@ -127,6 +127,8 @@ If Claude Desktop can't find `uvx`, use its full path (`which uvx`). Desktop app
 }
 ```
 
+In the Chat view, choose **GitHub Copilot** in the agent picker and switch to **Agent** mode. VS Code also offers other agents, such as Claude, and those don't use VS Code's `mcp.json`. Check that the server is ticked under the tools icon, and approve the tool calls when Copilot asks. Run **MCP: List Servers** to see whether the server started.
+
 ### Windsurf
 
 Open the MCP config file from Windsurf's MCP settings, since its location has changed between versions. It uses the same `mcpServers` format as Cursor above.
