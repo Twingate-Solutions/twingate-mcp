@@ -33,14 +33,14 @@ The server is a local [MCP](https://modelcontextprotocol.io) server: your AI cli
 
 ```
 command: uvx
-args:    --from git+https://github.com/Twingate-Solutions/twingate-mcp.git@v0.4.0 twingate-mcp
+args:    --from git+https://github.com/Twingate-Solutions/twingate-mcp.git@v0.4.1 twingate-mcp
 ```
 
 **Or install it with pip** (Python 3.10+ and git), and use the binary's full path as the command with no arguments:
 
 ```bash
 python3 -m venv ~/.twingate-mcp
-~/.twingate-mcp/bin/pip install "git+https://github.com/Twingate-Solutions/twingate-mcp.git@v0.4.0"
+~/.twingate-mcp/bin/pip install "git+https://github.com/Twingate-Solutions/twingate-mcp.git@v0.4.1"
 # command: ~/.twingate-mcp/bin/twingate-mcp   (Windows: %USERPROFILE%\.twingate-mcp\Scripts\twingate-mcp.exe)
 ```
 
@@ -68,7 +68,7 @@ The examples use `uvx` and an API key. For a tgcli session, replace both `TWINGA
 ### Claude Code
 
 ```bash
-claude mcp add --scope user twingate --env TWINGATE_NETWORK=acme.twingate.com --env TWINGATE_API_KEY=<read-only key> -- uvx --from git+https://github.com/Twingate-Solutions/twingate-mcp.git@v0.4.0 twingate-mcp
+claude mcp add --scope user twingate --env TWINGATE_NETWORK=acme.twingate.com --env TWINGATE_API_KEY=<read-only key> -- uvx --from git+https://github.com/Twingate-Solutions/twingate-mcp.git@v0.4.1 twingate-mcp
 ```
 
 Put the `--env` flags before `--` and the server command after it. Otherwise Claude Code saves `TWINGATE_...=...` as the program to run and fails with `Executable not found in $PATH`.
@@ -82,7 +82,7 @@ Settings → Developer → Edit Config opens `claude_desktop_config.json`. Add t
   "mcpServers": {
     "twingate": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/Twingate-Solutions/twingate-mcp.git@v0.4.0", "twingate-mcp"],
+      "args": ["--from", "git+https://github.com/Twingate-Solutions/twingate-mcp.git@v0.4.1", "twingate-mcp"],
       "env": { "TWINGATE_NETWORK": "acme.twingate.com", "TWINGATE_API_KEY": "<read-only key>" }
     }
   }
@@ -100,7 +100,7 @@ If Claude Desktop can't find `uvx`, use its full path (`which uvx`). Desktop app
   "mcpServers": {
     "twingate": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/Twingate-Solutions/twingate-mcp.git@v0.4.0", "twingate-mcp"],
+      "args": ["--from", "git+https://github.com/Twingate-Solutions/twingate-mcp.git@v0.4.1", "twingate-mcp"],
       "env": { "TWINGATE_NETWORK": "acme.twingate.com", "TWINGATE_API_KEY": "${env:TWINGATE_API_KEY}" }
     }
   }
@@ -120,7 +120,7 @@ If Claude Desktop can't find `uvx`, use its full path (`which uvx`). Desktop app
     "twingate": {
       "type": "stdio",
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/Twingate-Solutions/twingate-mcp.git@v0.4.0", "twingate-mcp"],
+      "args": ["--from", "git+https://github.com/Twingate-Solutions/twingate-mcp.git@v0.4.1", "twingate-mcp"],
       "env": { "TWINGATE_NETWORK": "acme.twingate.com", "TWINGATE_API_KEY": "${input:twingate-api-key}" }
     }
   }
@@ -142,7 +142,7 @@ Open the MCP config file from Windsurf's MCP settings, since its location has ch
   "mcpServers": {
     "twingate": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/Twingate-Solutions/twingate-mcp.git@v0.4.0", "twingate-mcp"],
+      "args": ["--from", "git+https://github.com/Twingate-Solutions/twingate-mcp.git@v0.4.1", "twingate-mcp"],
       "env": { "TWINGATE_NETWORK": "acme.twingate.com", "TWINGATE_API_KEY": "$TWINGATE_API_KEY" }
     }
   }
@@ -163,7 +163,7 @@ Gemini CLI must also be able to reach a model. Its free Google sign-in (Gemini C
     "twingate": {
       "type": "local",
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/Twingate-Solutions/twingate-mcp.git@v0.4.0", "twingate-mcp"],
+      "args": ["--from", "git+https://github.com/Twingate-Solutions/twingate-mcp.git@v0.4.1", "twingate-mcp"],
       "env": { "TWINGATE_NETWORK": "acme.twingate.com", "TWINGATE_API_KEY": "${TWINGATE_API_KEY}" },
       "tools": ["*"]
     }
@@ -171,7 +171,7 @@ Gemini CLI must also be able to reach a model. Its free Google sign-in (Gemini C
 }
 ```
 
-Or run `copilot mcp add twingate --env TGCLI_SESSION=acme -- uvx --from git+https://github.com/Twingate-Solutions/twingate-mcp.git@v0.4.0 twingate-mcp`.
+Or run `copilot mcp add twingate --env TGCLI_SESSION=acme -- uvx --from git+https://github.com/Twingate-Solutions/twingate-mcp.git@v0.4.1 twingate-mcp`.
 
 Copilot asks before each tool call. To allow every Twingate tool for one run, start it with `copilot --allow-tool='twingate'`.
 
@@ -180,7 +180,7 @@ Copilot asks before each tool call. To allow every Twingate tool for one run, st
 Grok Build's agent (`grok`) also picks up servers you've already added to Claude Code (`~/.claude.json`) or Cursor (`~/.cursor/mcp.json`). To add the server to Grok itself, in `~/.grok/config.toml`:
 
 ```bash
-grok mcp add twingate -e TGCLI_SESSION=acme -- uvx --from git+https://github.com/Twingate-Solutions/twingate-mcp.git@v0.4.0 twingate-mcp
+grok mcp add twingate -e TGCLI_SESSION=acme -- uvx --from git+https://github.com/Twingate-Solutions/twingate-mcp.git@v0.4.1 twingate-mcp
 ```
 
 Add `--scope project` to save it in `./.grok/config.toml` instead. Grok only starts project servers in folders you have trusted. Run `grok mcp doctor` to check that the server starts and lists its tools.
@@ -192,7 +192,7 @@ Add `--scope project` to save it in `./.grok/config.toml` instead. Grok only sta
 ```toml
 [mcp_servers.twingate]
 command = "uvx"
-args = ["--from", "git+https://github.com/Twingate-Solutions/twingate-mcp.git@v0.4.0", "twingate-mcp"]
+args = ["--from", "git+https://github.com/Twingate-Solutions/twingate-mcp.git@v0.4.1", "twingate-mcp"]
 env_vars = ["TWINGATE_API_KEY"]
 
 [mcp_servers.twingate.env]

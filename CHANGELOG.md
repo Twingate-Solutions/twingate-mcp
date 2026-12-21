@@ -11,6 +11,10 @@ specific version with `pip install "git+https://github.com/Twingate-Solutions/tw
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-21
+
+Licensing clean-up, plus setup notes for Grok Build and VS Code. No tool changes.
+
 ### Changed
 - tgcli is pinned to **v3.2.5**, the first release under the Apache License 2.0. Earlier pins
   (v3.2.4 and before) pointed at releases whose LICENSE file was the GNU GPL v3. v3.2.5 changes
@@ -117,7 +121,8 @@ First internal release, for Twingate SEs. Unsupported.
 - Authentication through a `tgcli auth login` keychain session (`TGCLI_SESSION`) or
   `TWINGATE_NETWORK` + `TWINGATE_API_KEY`.
 
-[Unreleased]: https://github.com/Twingate-Solutions/twingate-mcp/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/Twingate-Solutions/twingate-mcp/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/Twingate-Solutions/twingate-mcp/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/Twingate-Solutions/twingate-mcp/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Twingate-Solutions/twingate-mcp/compare/v0.2.2...v0.3.0
 [0.2.2]: https://github.com/Twingate-Solutions/twingate-mcp/compare/v0.2.1...v0.2.2
